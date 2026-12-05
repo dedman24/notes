@@ -1,11 +1,29 @@
 \documentclass{article}
-\usepackage{abstract}
+\usepackage{amsmath}            % \underset.
+\usepackage{amssymb}            % \mathbb
 
 % I should really make these while reading it, not after.
 
 \newcommand{\ctx}{~\mathsf{ctx}}
 \newcommand{\type}{~\mathsf{type}}
+\newcommand{\id}{~\mathsf{id}}
+
+\newcommand{\ind}{\mathsf{ind}}
+\newcommand{\inl}{\mathsf{inl}}
+\newcommand{\inr}{\mathsf{inr}}
+\newcommand{\rec}{\mathsf{rec}}
+\newcommand{\uniq}{\mathsf{uniq}}
+\newcommand{\refl}{\mathsf{refl}}
+\newcommand{\prone}{\mathsf{pr}_1}
+\newcommand{\prtwo}{\mathsf{pr}_2}
+
 \newcommand{\U}{\mathcal{U}}
+\newcommand{\Unit}{\mathbf{1}}
+\newcommand{\Void}{\mathbf{0}}
+
+\newcommand{\unit}{\mathbf{\star}}
+
+\newcommand{\definedas}{:\equiv}
 
 \author{0xded (dedmanwalking@proton.me)}
 \title{Notes on the first chapter of the 'Homotopy Type Theory' book.}
@@ -39,7 +57,17 @@ Equality is divided into:
 \end{itemize}
 
 \subsection{Universes.}
-A universe $\U$ is a type 
+A universe $\U$ is a type that holds all other types.
+We would like for a type $\U_\infty$ to exist so that $A \colon \U_\infty$ is true, but this cannot be for \textsl{reasons}.
+We therefore establish a hierarchy of universes $\U_0,\U_1,~\dots$ so that
+\begin{equation}
+  \U_0 \colon \U_1 \colon \dots
+\end{equation}
+$\U_n$ is contained within $\U_{n+1}$.
+Universes are \textbf{cumulative} since if $A \colon \U_n$ then $A \colon \U_{m > n}$.\newline
+Whenever we say $A \type$ we mean that $A \colon \U$ for some $\U$. For shorthand, we do not explicit what level a given universe is.
+If we have $\U\colon\U$, then one can number them as $\U_0\colon\U_1$.\newline
+There is no type family $\lambda i\colon\mathbb{N}.~\U_i$ since there is no type that holds all universe types, and therefore this function \textsl{cannot be typed}.
 
 \subsection{How to construct a type.}
 To construct a type, one must specify:
@@ -54,7 +82,107 @@ To construct a type, one must specify:
 \section{Dependent function types $\prod$.}
 Dependent function types, denoted as $\prod_{x \colon A} B(x)$, are those function types whose return type depends on the argument $x \colon A$.
 \begin{equation}
-  \frac{A \colon U \qquad B \to \U}{\prod_{x \colon A} B(x)}
+  \frac{A \colon \U \qquad B \to \U}{\prod_{x \colon A} B(x)}
 \end{equation}
+An example of a dependent function is $\id \colon \underset{A \colon \U}{\prod} A \to A \definedas \lambda A \colon \U.\lambda x \colon A. x$.
+
+\section{Product types.}
+A product type is the cartesian product of two types.
+\begin{equation}
+  \frac{A \colon \U \qquad B \colon \U}{A \times B \colon \U}
+\end{equation}
+We introduce the unit type $\Unit$ with sole inhabitant $\unit \colon \Unit$.\newline
+We define the \textbf{recursor} for product types (I still don't understand why it's called a recursor) as:
+\begin{equation}
+  \rec_{A \times B} \definedas \underset{C \colon \U}{\prod} (A \to B \to C) \to (A \times B \to C)
+\end{equation}
+The recursor is an eliminator; it states that to define a function operating on a product type one just needs to define a function operating on its components.\newline
+We can prove the \textsl{proposational uniqueness principle} that every element of $A \times B$ is a pair as:
+\begin{equation}
+  \uniq_{A \times B} \colon \underset{x \colon A \times B}{\prod} (\prone, \prtwo) =_{A \times B} x \definedas \refl_{(a, b)}
+\end{equation}
+We define $\refl$ as just $\refl_x \colon x =_A x$ for any $x \colon A$.\newline
+We define the induction function as:
+\begin{equation}
+% wtf this is so unreadable.
+% think of it as:
+% let ind : for (C: A, B -> U) (for (x: A, y: B) C(x, y)) -> for (x: A, B) C x.
+% in Theorems we could denote dependent function types as the key word 'for' and sigma types as the key word 'exists'.
+% then product types are A, B and sum types are A + B.
+  \ind_{A \times B} \colon \underset{C \colon A \times B \to \U}{\prod} (\underset{x \colon A}{\prod} \underset{y \colon B}{\prod} C(x, y)) \to \underset{x \colon A \times B}{\prod} C(x)
+\end{equation}
+This states that one can convert a function call on pairs where the pairs are obtained by pairing up the inividual elements into one on a single pair. I mean duh.
+\begin{equation}
+  \uniq_\Unit \colon \underset{x\colon\Unit}{\prod} x = \unit \definedas \refl_\unit
+\end{equation}
+This proves that $\Unit$ has a single inhabitant, being $\unit$. It can be thought of as saying that for all $x \colon \Unit$, $x =_\Unit \unit$.
+
+\subsection{Dependent pair types.}
+Dependent pair types, also known as $\Sigma$ types, are those types where the type of the second argument depends on the value of the first.
+\begin{equation}
+  \frac{A \colon \U \qquad B \to \U}{\sum_{x \colon A} B(x)}
+\end{equation}
+The type of a dependent pair is:
+\begin{equation}
+  (a, b) \colon \underset{x \colon A}{\sum} B(x)
+\end{equation}
+One can think of dependentpair types as a generalisation of product types; if $B$ is constant, then the type of the pair is judgementally equal to $A \times B$.\newline
+We define the recursor over dependent pair types:
+\begin{equation}
+  \rec_{\Sigma_{x \colon A} B(x)} \colon
+    \underset{C\colon\U}{\prod}
+      (\Pi_{x \colon A} B(x) \to C)
+        \to
+      (\Sigma_{x \colon A} B(x) \to C)
+\end{equation}
+This states that it is possible to generate a function taking a product type and return a function taking a dependent pair.
+In a mathematical sense, it states that statements expressing validity of a property for all elements of $A$ can be converted to those expressing existene of an element of $A$ for which said property is satisfied.\newline
+The type for the induction operator is a hell to type out, but it states that all functions that take a dependent pair and return a type can be called as $C(a, b)$ or as $C(p)$ for some dependent pair $p$.
+
+\subsubsection{Projection functions.}
+We define the projection functions as:
+\begin{equation}
+  \prone \colon (\underset{x \colon A}{\sum} B(x)) \to A \definedas a
+\end{equation}
+The definition of $\prtwo$ is a bit more involved, as its type depends on the value of $a$; it is therefore a dependent function type.
+\begin{equation}
+  \prtwo 
+    \colon
+  \underset{
+    p\colon \Sigma_{x \colon A} B(x)
+  }{
+    \prod
+  }
+    B(\prone(p))
+  \definedas
+    b
+\end{equation}
+
+\subsection{Sum types.}
+Sum types (called coproduct types by the HoTT book) are defined as:
+\begin{equation}
+  \frac{A \colon \U \qquad B \colon \U}{A + B \colon \U}
+\end{equation}
+We can construct elements of $A + B$ as $\inl(a)$ for $a \colon A$ or as $\inr(b)$ for $b \colon B$.
+$\inl, \inr$ are known as 'left injection' and 'right injection' respectively, because they inject an element to the left and right respectively.\newline
+We construct a function $f \colon A + B \to C$ by \textsl{case analysis}; either as:
+\begin{equation}
+  f(\inl(a)) = g_0(a)
+\end{equation}
+Or as:
+\begin{equation}
+  f(\inr(b)) = g_0(b)
+\end{equation}
+We define the recursor as:
+\begin{equation}
+  \rec_{A + B} \colon \underset{C \colon \U}{\prod} (A \to C) \to (B \to C) \to (A + B \to C)
+\end{equation}
+This states that, to define a function operating on a sum type $A + B$, one just needs to define it on the individual types composing the sum.
+The recursor for $\Void$ is just:
+\begin{equation}
+  \rec_\Void \colon \underset{C \colon \U}{\prod} \Void \to C
+\end{equation}
+This corresponds to the principle \textbf{ex falso quodlibet},
+that from a contradiction (the ability to generate an element of $\Void$, which \textsl{does not exist by definition}) one can prove anything.
 
 \end{document}
