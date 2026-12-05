@@ -1,0 +1,60 @@
+\documentclass{article}
+\usepackage{abstract}
+
+% I should really make these while reading it, not after.
+
+\newcommand{\ctx}{~\mathsf{ctx}}
+\newcommand{\type}{~\mathsf{type}}
+\newcommand{\U}{\mathcal{U}}
+
+\author{0xded (dedmanwalking@proton.me)}
+\title{Notes on the first chapter of the 'Homotopy Type Theory' book.}
+% \date{whatever the current date is}
+\begin{document}
+\maketitle
+\noindent
+
+\section{Basics.}
+This section introduces the most basic things dependent type theory relies on.
+The first section of HoTT introduces a version of Per Martin-L\"{o}f's intensional dependent type theory;
+various theorem provers base themselves on Martin-L\"{o}f's works, so it can be considered \textsl{up-to-date} even though it was introduced in the early '70s.
+
+\subsection{Judgements.}
+A judgement is something that either is or isn't, algorithmically decidable based on the metatheory DTT is based on, but one cannot, for example, 'disprove' a judgement.
+There are 5 types of judgements:
+\begin{itemize}
+  \item $\Gamma \ctx$: that $\Gamma$ is a well-formed context. A context is a collection of \textsl{assumptions} of the form $x \colon A$, ordered.
+        Context membership is dentoed by the symbol $\vdash$ as $\Gamma \vdash x \colon A$.
+  \item $\Gamma \vdash A \type$: that $A$ is a type inside the context $\Gamma$.
+  \item $\Gamma \vdash x \colon A$: that $x$ is an element of type $A$ inside the context $\Gamma$.
+  \item $\Gamma \vdash A \equiv B$: that types $A, B$ are judgementally equal in context $\Gamma$.
+  \item $\Gamma \vdash x \equiv y \colon A$: that $x, y$ are judgementally equal elements of type $A$ in context $\Gamma$.
+\end{itemize}
+
+\subsection{Equality.}
+Equality is divided into:
+\begin{itemize}
+  \item Judgemental/definitional equality: that $a \equiv b$.
+  \item Propositional equality: that for $a, b \colon A$, the equality type $a =_A b$ is inhabited (by a proof that $a =_A b$).
+\end{itemize}
+
+\subsection{Universes.}
+A universe $\U$ is a type 
+
+\subsection{How to construct a type.}
+To construct a type, one must specify:
+\begin{itemize}
+  \item \textsl{Formation rules}: how to form it.
+  \item \textsl{Introduction rules}: how to contruct elements of it.
+  \item \textsl{Elimination rules}: how to use terms of it.
+  \item \textsl{Computational rules}: how elements act on constructors.
+  \item Optional \textsl{uniqueness principle}: uniqueness of maps into or out of a type.
+\end{itemize}
+
+\section{Dependent function types $\prod$.}
+Dependent function types, denoted as $\prod_{x \colon A} B(x)$, are those function types whose return type depends on the argument $x \colon A$.
+\begin{equation}
+  \frac{A \colon U \qquad B \to \U}{\prod_{x \colon A} B(x)}
+\end{equation}
+
+\end{document}
