@@ -12,6 +12,7 @@
 \newcommand{\inl}{\mathsf{inl}}
 \newcommand{\inr}{\mathsf{inr}}
 \newcommand{\rec}{\mathsf{rec}}
+\newcommand{\idty}{\mathsf{Id}}
 \newcommand{\uniq}{\mathsf{uniq}}
 \newcommand{\refl}{\mathsf{refl}}
 \newcommand{\prone}{\mathsf{pr}_1}
@@ -67,7 +68,7 @@ $\U_n$ is contained within $\U_{n+1}$.
 Universes are \textbf{cumulative} since if $A \colon \U_n$ then $A \colon \U_{m > n}$.\newline
 Whenever we say $A \type$ we mean that $A \colon \U$ for some $\U$. For shorthand, we do not explicit what level a given universe is.
 If we have $\U\colon\U$, then one can number them as $\U_0\colon\U_1$.\newline
-There is no type family $\lambda i\colon\mathbb{N}.~\U_i$ since there is no type that holds all universe types, and therefore this function \textsl{cannot be typed}.
+There is no type family $\lambda i\colon\mathbb{N}.~\U_i$ since there is no type that holds all universe types and therefore this function \textsl{cannot be typed}.
 
 \subsection{How to construct a type.}
 To construct a type, one must specify:
@@ -82,7 +83,7 @@ To construct a type, one must specify:
 \section{Dependent function types $\prod$.}
 Dependent function types, denoted as $\prod_{x \colon A} B(x)$, are those function types whose return type depends on the argument $x \colon A$.
 \begin{equation}
-  \frac{A \colon \U \qquad B \to \U}{\prod_{x \colon A} B(x)}
+  \frac{A \colon \U \qquad B \colon A \to \U}{\prod_{x \colon A} B(x)}
 \end{equation}
 An example of a dependent function is $\id \colon \underset{A \colon \U}{\prod} A \to A \definedas \lambda A \colon \U.\lambda x \colon A. x$.
 
@@ -117,10 +118,10 @@ This states that one can convert a function call on pairs where the pairs are ob
 \end{equation}
 This proves that $\Unit$ has a single inhabitant, being $\unit$. It can be thought of as saying that for all $x \colon \Unit$, $x =_\Unit \unit$.
 
-\subsection{Dependent pair types.}
+\section{Dependent pair types.}
 Dependent pair types, also known as $\Sigma$ types, are those types where the type of the second argument depends on the value of the first.
 \begin{equation}
-  \frac{A \colon \U \qquad B \to \U}{\sum_{x \colon A} B(x)}
+  \frac{A \colon \U \qquad B \colon A \to \U}{\sum_{x \colon A} B(x)}
 \end{equation}
 The type of a dependent pair is:
 \begin{equation}
@@ -139,7 +140,7 @@ This states that it is possible to generate a function taking a product type and
 In a mathematical sense, it states that statements expressing validity of a property for all elements of $A$ can be converted to those expressing existene of an element of $A$ for which said property is satisfied.\newline
 The type for the induction operator is a hell to type out, but it states that all functions that take a dependent pair and return a type can be called as $C(a, b)$ or as $C(p)$ for some dependent pair $p$.
 
-\subsubsection{Projection functions.}
+\subsection{Projection functions.}
 We define the projection functions as:
 \begin{equation}
   \prone \colon (\underset{x \colon A}{\sum} B(x)) \to A \definedas a
@@ -158,13 +159,13 @@ The definition of $\prtwo$ is a bit more involved, as its type depends on the va
     b
 \end{equation}
 
-\subsection{Sum types.}
+\section{Sum types.}
 Sum types (called coproduct types by the HoTT book) are defined as:
 \begin{equation}
   \frac{A \colon \U \qquad B \colon \U}{A + B \colon \U}
 \end{equation}
 We can construct elements of $A + B$ as $\inl(a)$ for $a \colon A$ or as $\inr(b)$ for $b \colon B$.
-$\inl, \inr$ are known as 'left injection' and 'right injection' respectively, because they inject an element to the left and right respectively.\newline
+$\inl, \inr$ are known as 'left injection' and 'right injection' because they inject an element to the left and right respectively.\newline
 We construct a function $f \colon A + B \to C$ by \textsl{case analysis}; either as:
 \begin{equation}
   f(\inl(a)) = g_0(a)
@@ -182,7 +183,50 @@ The recursor for $\Void$ is just:
 \begin{equation}
   \rec_\Void \colon \underset{C \colon \U}{\prod} \Void \to C
 \end{equation}
-This corresponds to the principle \textbf{ex falso quodlibet},
+This corresponds to the principle \textbf{ex falso quodlibet}:
 that from a contradiction (the ability to generate an element of $\Void$, which \textsl{does not exist by definition}) one can prove anything.
+
+\section{Identity types.}
+The identity type $\idty$, not to be confused with the identity function $\id$, expresses \textsl{propositional equality} between two items.
+Remember that for two variables to be propositionally equal one must prove a certain type is \textsl{inhabited}.
+This type depends on $a, b \colon A$ and therefore on a type $A$.\newline
+We write the family as $\idty_A \colon A \to A \to \U$ so that $\idty_A(a, b)$ expresses equality between $a, b$. $a = b$ or $a =_A b$ is also a valid way to denote these.\newline
+The introduction rules for identity types is the $\refl$ dependent function:
+\begin{equation}
+  \refl = \underset{x: A}{\prod} (a =_A a)
+\end{equation}
+We call this \textbf{reflexivity}; it states that every element of $A$ is equal to itself.\newline
+
+\noindent\textbf{Indiscernibility of identicals.} For every family $C \colon A \to \U$ there is a function:
+\begin{equation}
+  f \colon \underset{x, y \colon A}{\prod} \underset{p \colon x =_A y}{\prod} C(x) \to C(y)
+\end{equation}
+such that $f(x, x, \refl_x) \definedas \id_{C(x)}$.\newline
+It gives a recursion principle for the identity type.
+
+\subsection{Path induction.}
+The induction principle on identity types is also called \textbf{path induction}.
+% this is a long one.
+\begin{equation}
+  \ind_{=_A} \colon
+    \underset{
+      C\colon\Pi_{x,y \colon A} (x =_A y) \to \U
+    }{\prod}(
+      \underset{x \colon A}{\prod} C(x, x, \refl_x)
+    )
+  \to
+    \underset{x, y \colon A}{\prod}
+    \underset{p \colon x =_A y}{\prod}
+      C(x, y, p)
+\end{equation}
+Not quite useful now, but it states that, whenever one is proving a statement $C$ dependent on two points (variables) and a path (inhabitant of an identity type)
+between them, as long as one can prove the reflexivity case, one can prove the property for all paths from $x$ to $y$
+(there are multiple, there is no single path like there is no single identity type from $x$ to $y$).
+
+%path induction? based & redpilled? OMGSISA!
+\subsubsection{Based path induction.}
+Based path induction is like path induction but with $x$ fixed instead of variable.
+It states that for a fixed $a \colon A$ the family of types $a =_A y$ is inductively defined by $refl_a$.
+It'll be useful later on I think.
 
 \end{document}
