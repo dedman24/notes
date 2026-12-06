@@ -4,4 +4,4 @@ So far, I've kept most of my notes in a textual format. With this repo, I want t
  - track my progress publicly using git;
  - keep my notes on my pc, in an orderly manner.
 
-I made this repo CC0 because idc what someone uses my notes for lol.
+I made this repo CC0 because idc what someone uses my notes for lel.

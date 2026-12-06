@@ -1,0 +1,81 @@
+\documentclass{article}
+\usepackage{amsmath}            % \underset.
+\usepackage{amssymb}            % \mathbb
+
+% I should really make these while reading it, not after.
+
+\newcommand{\ctx}{~\mathsf{ctx}}
+\newcommand{\type}{~\mathsf{type}}
+\newcommand{\id}{~\mathsf{id}}
+
+\newcommand{\ind}{\mathsf{ind}}
+\newcommand{\inl}{\mathsf{inl}}
+\newcommand{\inr}{\mathsf{inr}}
+\newcommand{\rec}{\mathsf{rec}}
+\newcommand{\idty}{\mathsf{Id}}
+\newcommand{\uniq}{\mathsf{uniq}}
+\newcommand{\refl}{\mathsf{refl}}
+\newcommand{\prone}{\mathsf{pr}_1}
+\newcommand{\prtwo}{\mathsf{pr}_2}
+
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\Unit}{\mathbf{1}}
+\newcommand{\Void}{\mathbf{0}}
+
+\newcommand{\unit}{\mathbf{\star}}
+
+\newcommand{\definedas}{:\equiv}
+
+\newtheorem{lemma}{Lemma}
+
+\author{0xded (dedmanwalking@proton.me)}
+\title{Notes on the second chapter of the 'Homotopy Type Theory' book.}
+% \date{whatever the current date is}
+\begin{document}
+\maketitle
+\noindent
+
+\section{Homotopy theory and higher-dimensional category theory.}
+In classical homotopy theory a space $X$ is a set of points with a topology.
+A path between points $x, y$ is a continuous map $p \colon [0, 1] \to X$ where $p(0) = x$ and $p(1) = y$.
+Strict path equality is \textsl{too strict}, as the path $p \circ p^{-1}$ that maps $x$ to $x$ is different to the identity path.
+\subsection{Homotopies.}
+We consider a coarser notion of equality called \textsl{homotopy}.
+A homotopy, given a pair of continuous maps $f \colon X_1 \to X_2$, $g \colon X_1 \to X_2$,
+is a continuous map $H \colon X_1 \times [0, 1] \to X_2$ satisfying $H(x, 0) = f(x)$, $H(x, 1) = g(x)$.
+Considering our original pair of maps, a homotopy is a continuous map $H \colon [0,1] \times [0,1] \to X$ so that $\forall s \in [0,1] ~ H(s,0) = p(s), H(s,1) = q(s)$
+We also have that $\forall t \in [0,1] ~ H(0, t) = x, H(1, t) = y$.
+$\forall t \in [0,1]$ the function $H(-,t)$ is itself a path from $x$ to $y$; a homotopy of this sort is \textsl{endpoint-preserving}.\newline
+The \textsl{fundamental group} of $A$ at $a$ is $\Omega(A, a)$ which is just $a =_A a$. It is also called the \textbf{loop space}.\newline
+There are 3-dimensional \textsl{homotopies between homotopies}, \textsl{homotopies between homotopies between homotopies} and so on. 
+This infinite tower is called an instance of an algebraic structure called a (weak) $\infty$-groupoid.
+It is composed of a collection of objects, \textsl{morphisms} between objects, morphisms of morphisms and so on. A morphism at level $k$ is a $k$-\textbf{morphism}.\newline
+As an example of how this ties into type theory, one can construct the type $x =_A y$, then $p =_{x =_A y} q$, $r =_{p =_{x =_A y} q} s$ and so on infinitely.
+The structure of this tower of identity types corresponds to the structure of the $\infty$-groupoid.\newline
+We refer to $x =_A y$ as a \textsl{path} from $x$ to $y$, with $x$ its \textbf{starting point} and $y$ its \textbf{ending point}.
+Two paths $p, q : x =_A y$ are \textsl{parallel}.
+We say $r: p =_{x =_A y} q$ is a homotopy, or a \textbf{2-path}.
+
+% I don't understand anything.
+\section{Types are higher groupoids.}
+\begin{lemma}
+For every type $A$ and every $x \colon A$ there is a function
+\begin{equation*}
+  (x = y) \to (y = x)
+\end{equation*}
+denoted $p \mapsto p^{-1}$ such that $\refl_x \equiv \refl$ for each $x \colon A$. We call $p^{-1}$ the \textbf{inverse} of $p$.
+We can state this theorem as the type
+\begin{equation*}
+  \underset{A \colon \U}{\prod} \underset{x,y \colon A}{\prod} (x = y) \to (y = x)
+\end{equation*}
+and we can prove it by giving it an inhabitant.
+\end{lemma}
+
+\section{Homotopies and equivalence.}
+We regard two functions as the same if they have the same output for all inputs; that is, functions $f, g$ are the same if the type
+\begin{equation*}
+  \underset{x \colon A}{\prod} (f(x) = g(x))
+\end{equation*}
+is inhabited.
+
+\end{document}
