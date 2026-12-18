@@ -1,0 +1,67 @@
+\documentclass{article}
+\usepackage{amsmath}            % \underset.
+\usepackage{amssymb}            % \mathbb
+
+% I should really make these while reading it, not after.
+
+\newcommand{\ctx}{~\mathsf{ctx}}
+\newcommand{\type}{~\mathsf{type}}
+\newcommand{\id}{~\mathsf{id}}
+
+\newcommand{\D}{\mathbb{D}}
+
+\newcommand{\Env}{\mathsf{Env}}
+\newcommand{\ide}{\mathsf{Ide}}
+\newcommand{\expr}{\mathsf{Expr}}
+\newcommand{\Type}{\mathsf{Type}}
+\newcommand{\lookup}{\mathsf{lookup}}
+
+\newcommand{\ind}{\mathsf{ind}}
+\newcommand{\inl}{\mathsf{inl}}
+\newcommand{\inr}{\mathsf{inr}}
+\newcommand{\rec}{\mathsf{rec}}
+\newcommand{\idty}{\mathsf{Id}}
+\newcommand{\uniq}{\mathsf{uniq}}
+\newcommand{\refl}{\mathsf{refl}}
+\newcommand{\prone}{\mathsf{pr}_1}
+\newcommand{\prtwo}{\mathsf{pr}_2}
+
+\newcommand{\U}{\mathcal{U}}
+\newcommand{\Unit}{\mathbf{1}}
+\newcommand{\Void}{\mathbf{0}}
+
+\newcommand{\unit}{\mathbf{\star}}
+
+\newcommand{\definedas}{:\equiv}
+
+\newtheorem{lemma}{Lemma}
+
+\author{0xded (dedmanwalking@proton.me)}
+\title{Notes on the Normalisation by Evaluation algorithm.}
+% \date{whatever the current date is}
+\begin{document}
+\maketitle
+\noindent
+
+\begin{abstract}
+Normalisation by Evaluation is a technique for deriving the normal form of a term by evaluating it in a \textsl{metalanguage}.
+\end{abstract}
+
+\section{Basics.}
+Let $\ide$ be an infinite set of identifiers.
+The sed $\expr$ of expressions is defined as:
+\begin{itemize}
+  \item $\ide \subseteq \expr$,
+  \item $\Type \in \expr$,
+  \item if $M, N \in \expr$, $x\in\ide$ then $\lambda x~M, M~N, (x:M)N \in \expr$.
+\end{itemize}
+
+\subsection{Models.}
+Let $\Env$ be the set of environments associated with a set $D$ and $\D_\rho \subseteq \ide$ defined for $\rho\in\Env$.
+$\Env$ consists of the empty environment $()$ and the update environment $(\rho, x = d)$ for $\rho\in\Env$ and $x\in\ide, d \in D$.
+Let $\D_{()} = \emptyset$  and $\D_{(\rho, x = u)} = \D_\rho \cup \{x\}$
+Let $\lookup~x~\rho$ for $x\in\D_\rho$ be defined for $x \in \D_\rho$ by taking $\lookup~x~(\rho,y=d)$ to be $d$ if $x=y$ and $\lookup~x~\rho$ otherwise.\newline
+A model is a tuple $(D, \App, \eval, \Type, :)$ where 
+
+
+\end{document}
